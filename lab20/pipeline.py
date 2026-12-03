@@ -82,5 +82,5 @@ def step_manifest(team_name: str) -> dict:
 def step_report() -> str:
     from .report import render_report
     text = render_report()
-    (ROOT / "report_C_M1.md").write_text(text, encoding="utf-8")
+    (ROOT / "report_individual.md").write_text(text, encoding="utf-8")
     return text

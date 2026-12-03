@@ -1,4 +1,4 @@
-"""Render report_C_M1.md from the artefacts in reports/ (provided).
+"""Render report_individual.md from the artefacts in reports/ (provided).
 
 The generated report is the engineering skeleton. Sections marked "TEAM NOTE" must be edited by the team
 before the gate (the TA reads them): a report that only repeats numbers is "Leaderboard Theatre".

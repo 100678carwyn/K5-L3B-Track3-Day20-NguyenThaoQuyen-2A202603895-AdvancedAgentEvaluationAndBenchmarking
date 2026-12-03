@@ -37,7 +37,7 @@ def main() -> None:
             print("baseline_manifest.yaml written")
         elif s == "report":
             pipeline.step_report()
-            print("report_C_M1.md written")
+            print("report_individual.md written")
 
 
 if __name__ == "__main__":
