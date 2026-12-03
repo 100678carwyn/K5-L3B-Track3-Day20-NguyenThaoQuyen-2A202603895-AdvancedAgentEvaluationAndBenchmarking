@@ -408,3 +408,12 @@ def test_validate_manifest_rejects_latest():
     bad = copy.deepcopy(good)
     bad["harness"]["dirty"] = True
     assert manifest.validate_manifest(bad), "should reject a manifest frozen from a dirty harness"
+
+
+def test_report_integrity_detects_tampering(tmp_path, monkeypatch):
+    from lab20 import pipeline
+    assert pipeline.check_integrity() == []
+    sums = tmp_path / "SHA256SUMS"
+    sums.write_text("0" * 64 + "  missing.json\n")
+    monkeypatch.setattr(pipeline, "SLICES", tmp_path)
+    assert any("slice checksum mismatch" in p for p in pipeline.check_integrity())
