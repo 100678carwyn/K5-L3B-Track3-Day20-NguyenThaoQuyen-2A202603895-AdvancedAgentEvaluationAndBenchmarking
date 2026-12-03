@@ -62,6 +62,15 @@ class CostMeter:
         return agent + sim
 
 
+def _portable_path(path: str | Path) -> str:
+    """POSIX path relative to the lab root when possible, so summaries carry no machine-specific home directory."""
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(ROOT).as_posix()
+    except ValueError:
+        return p.name
+
+
 def run(benchmark: str, task_ids_file: str | Path, n_trials: int, max_budget_usd: float, output_dir: str | Path,
         harness: str = "team", simulator: str = "local", model: str = "team", limit: int | None = None,
         config_path: str | Path = DEFAULT_CONFIG, run_id: str | None = None) -> dict:
@@ -133,7 +142,7 @@ def run(benchmark: str, task_ids_file: str | Path, n_trials: int, max_budget_usd
             stopped_early = True
 
     summary = {"run_id": run_id, "benchmark": benchmark, "config": run_config,
-               "task_ids_file": str(task_ids_file), "task_set_sha256": task_set_sha256(task_ids),
+               "task_ids_file": _portable_path(task_ids_file), "task_set_sha256": task_set_sha256(task_ids),
                "n_tasks": len(task_ids), "n_trials": n_trials, "completed_trials": done_trials,
                "attempts": n_attempts, "spent_usd": round(spent, 6), "max_budget_usd": max_budget_usd,
                "stopped_early": stopped_early}

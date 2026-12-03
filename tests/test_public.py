@@ -386,3 +386,6 @@ def test_validate_manifest_rejects_latest():
     bad = copy.deepcopy(good)
     del bad["protocol"]
     assert manifest.validate_manifest(bad)
+    bad = copy.deepcopy(good)
+    bad["harness"]["dirty"] = True
+    assert manifest.validate_manifest(bad), "should reject a manifest frozen from a dirty harness"
