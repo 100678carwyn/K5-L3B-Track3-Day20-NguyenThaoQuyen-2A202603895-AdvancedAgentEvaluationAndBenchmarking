@@ -7,7 +7,7 @@ Bài lab dành cho hai lớp L3A và L3B. Mỗi học viên tự hoàn thành v�
 Đặt tên theo mẫu sau:
 
 ```text
-K5-<L3A-hoặc-L3B>-Track3-Day20-HoTen-MSSV-AdvancedAgentEvaluation&Benchmarking
+K5-<L3A-hoặc-L3B>-Track3-Day20-HoTen-MSSV-AdvancedAgentEvaluationAndBenchmarking
 ```
 
 Thay `<L3A-hoặc-L3B>` bằng lớp của mình, `HoTen` bằng họ tên không dấu, không khoảng trắng và `MSSV` bằng mã học viên. Các phần còn lại giữ theo mẫu. Tên bài là **Advanced Agent Evaluation & Benchmarking**.
