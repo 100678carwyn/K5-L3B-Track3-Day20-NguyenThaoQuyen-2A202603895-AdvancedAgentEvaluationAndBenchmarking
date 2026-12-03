@@ -1,4 +1,4 @@
-"""python -m lab20 {preflight|audit|ofat|baseline|manifest|report|all} [--team NAME]"""
+"""python -m lab20 {preflight|audit|ofat|baseline|manifest|report|all} [--team NAME] [--force]"""
 import argparse
 import json
 
@@ -9,6 +9,7 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="python -m lab20")
     p.add_argument("step", choices=["preflight", "audit", "ofat", "baseline", "manifest", "report", "all"])
     p.add_argument("--team", default=None, help="team name written into baseline_manifest.yaml")
+    p.add_argument("--force", action="store_true", help="report: overwrite report_individual.md even if edited")
     a = p.parse_args()
     steps = ["preflight", "audit", "ofat", "baseline", "manifest", "report"] if a.step == "all" else [a.step]
     for s in steps:
@@ -36,8 +37,11 @@ def main() -> None:
             pipeline.step_manifest(a.team)
             print("baseline_manifest.yaml written")
         elif s == "report":
-            pipeline.step_report()
-            print("report_individual.md written")
+            out = pipeline.step_report(force=a.force)
+            if out.name != "report_individual.md":
+                print(f"report_individual.md has your own edits (TEAM NOTE) -> kept; fresh render in {out.name}")
+            else:
+                print("report_individual.md written")
 
 
 if __name__ == "__main__":

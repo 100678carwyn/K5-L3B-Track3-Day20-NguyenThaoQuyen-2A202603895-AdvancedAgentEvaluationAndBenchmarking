@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from benchmarks.tau2_bench_lite import load_tasks
 from eval_runner import run as run_eval
@@ -79,8 +80,31 @@ def step_manifest(team_name: str) -> dict:
     return m
 
 
-def step_report() -> str:
+def _team_note_text(md: str) -> list[str]:
+    """Non-blank lines written under a '> TEAM NOTE' prompt, up to the next '#' heading."""
+    out, inside = [], False
+    for ln in md.splitlines():
+        if ln.lstrip().startswith("> TEAM NOTE"):
+            inside = True
+        elif ln.startswith("#"):
+            inside = False
+        elif inside and ln.strip():
+            out.append(ln.strip())
+    return out
+
+
+def _has_own_edits(old: str, new: str) -> bool:
+    """True when the existing report holds TEAM NOTE text the fresh render does not (i.e. the student wrote it).
+    Regenerated numbers, timestamps or SHAs elsewhere in the report do not count."""
+    return bool(set(_team_note_text(old)) - set(_team_note_text(new)))
+
+
+def step_report(force: bool = False) -> Path:
+    """Write report_individual.md. If it already holds the student's own edits, never overwrite it: write
+    report_individual.generated.md instead (use force=True / --force to overwrite on purpose)."""
     from .report import render_report
-    text = render_report()
-    (ROOT / "report_individual.md").write_text(text, encoding="utf-8")
-    return text
+    text, out = render_report(), ROOT / "report_individual.md"
+    if out.exists() and not force and _has_own_edits(out.read_text(encoding="utf-8"), text):
+        out = ROOT / "report_individual.generated.md"
+    out.write_text(text, encoding="utf-8")
+    return out
