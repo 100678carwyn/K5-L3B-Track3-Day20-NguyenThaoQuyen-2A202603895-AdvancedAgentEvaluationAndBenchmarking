@@ -1,5 +1,11 @@
 # Lab 20 — Replicate Benchmark Slice & Đóng băng Baseline (C-M1)
 
+> **Hình thức: bài cá nhân dành cho lớp L3A và L3B.** Mỗi học viên tự hoàn thành và tự nộp một repo. Các từ “nhóm”, “team” và tham số `--team` bên dưới là tên gốc của bài và chương trình; trong bài cá nhân, dùng họ tên không dấu hoặc mã học viên cho `--team`. Dữ liệu peer audit đã được cung cấp sẵn, không yêu cầu lập nhóm.
+>
+> **Tên bài:** Advanced Agent Evaluation & Benchmarking. **Hạn nộp:** 23:59 cùng ngày làm lab (giờ Việt Nam). Đọc [SUBMISSION.md](SUBMISSION.md), [RUBRIC.md](RUBRIC.md), [CHECKPOINTS.md](CHECKPOINTS.md) và [RULES.md](RULES.md) trước khi làm.
+
+**Mục tiêu:** kiểm tra độ tin cậy của benchmark, phân tích khoảng cách giữa các cấu hình agent, tính baseline và đóng băng cấu hình để tái lập. Chuẩn bị Python, môi trường ảo và các thư viện trong `requirements.lock`; bài chạy offline. Thời lượng làm bài chưa được đề gốc xác định, theo thông báo của lớp.
+
 Tài liệu tham chiếu: *Phase 2 Day 5 Advanced Agent Evaluation & Benchmarking Lab*.
 
 ## Cài đặt
@@ -99,7 +105,7 @@ python -m lab20 audit                        # Block 1
 python -m lab20 ofat                         # Block 2
 python -m lab20 baseline                     # Block 3
 python -m lab20 manifest --team <ten_nhom>   # baseline_manifest.yaml
-python -m lab20 report                       # report_C_M1.md
+python -m lab20 report                       # report_individual.md
 python -m lab20 all --team <ten_nhom>        # toàn bộ
 ```
 
@@ -130,11 +136,11 @@ File calibration có thêm `trajectory_id`, `raw_status` và `checker` (kết qu
 
 ## Nộp bài
 
-Commit trước 17:00:
+Commit và nộp trước 23:59 cùng ngày làm lab (giờ Việt Nam):
 
 ```
 baseline_manifest.yaml
-report_C_M1.md                     # điền các mục TEAM NOTE
+report_individual.md               # điền các mục TEAM NOTE
 reports/audit_60_trajectories.csv
 reports/ofat_attribution.csv
 reports/waterfall_gap.png
