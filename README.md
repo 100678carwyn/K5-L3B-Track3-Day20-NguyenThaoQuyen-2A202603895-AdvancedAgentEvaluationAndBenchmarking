@@ -38,7 +38,7 @@ Hoàn thành các khối `TODO` theo đặc tả trong docstring của từng h�
 
 | TODO | File | Nội dung |
 |---|---|---|
-| Pre-flight 1 – budget cap | `eval_runner/runner.py` | stop the whole job before an attempt once spent >= max_budget_usd |
+| Pre-flight 1 – budget cap | `eval_runner/runner.py` | hard cap: stop before an attempt if spent >= max_budget_usd or spent + max_attempt_usd > max_budget_usd |
 | Pre-flight 2 – reset database | `eval_runner/runner.py` | every attempt (retries included) starts from a fresh DB with its own clock |
 | Pre-flight 3 – pilot check | `lab20/preflight.py` | implement the pilot checks listed in the docstring |
 | Pre-flight 4 – fallback rule | `lab20/preflight.py` | decide whether to switch to BFCL multi-turn |
