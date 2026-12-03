@@ -21,12 +21,17 @@ ICT = timezone(timedelta(hours=7))
 
 def harness_commit_sha(path: Path = HARNESS_DIR) -> dict:
     """Commit SHA of the team harness.
-    * inside a git work tree: ``git rev-parse HEAD`` + ``dirty`` = (``git status --porcelain -- <path>`` non-empty),
-      source "git";
-    * otherwise (e.g. a zip hand-out): sha1 of the tree_sha256 string of the harness folder, source "content-sha1",
+    * inside a git work tree whose top level is this lab folder: ``git rev-parse HEAD`` + ``dirty`` =
+      (``git status --porcelain -- <path>`` non-empty), source "git";
+    * otherwise (e.g. a zip hand-out, or the lab unpacked inside some unrelated outer repository whose HEAD says
+      nothing about this harness): sha1 of the tree_sha256 string of the harness folder, source "content-sha1",
       dirty False.
     Return {"sha": 40-hex, "source": ..., "dirty": bool}."""
     try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=path, capture_output=True, text=True,
+                             check=True).stdout.strip()
+        if Path(top).resolve() != ROOT.resolve():
+            raise subprocess.CalledProcessError(1, "git")
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=path, capture_output=True, text=True,
                              check=True).stdout.strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "--", "."], cwd=path, capture_output=True,
@@ -82,6 +87,7 @@ def validate_manifest(m: dict) -> list[str]:
       * baseline_metrics: pass_1, pass_k in [0, 1]; ci_95_pass_k = [lo, hi] with lo <= pass_k <= hi;
         cost/latency/overhead values >= 0;
       * every audit_exclusions entry has id and reason in {Ambiguous-Instruction, Checker-Bug}.
+      * harness.dirty is not True: a manifest frozen from uncommitted harness changes is not reproducible.
     """
     # TODO(Block 3.15 – validate manifest): Gate 4 checks listed in the docstring
     raise NotImplementedError("TODO(Block 3.15 – validate manifest)")

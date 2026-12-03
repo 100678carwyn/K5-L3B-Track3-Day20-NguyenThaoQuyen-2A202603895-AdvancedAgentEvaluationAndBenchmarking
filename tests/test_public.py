@@ -157,6 +157,25 @@ def test_policy_rules():
                                       "payment_method_id": orig}) == ["R4"]
 
 
+
+def test_policy_rules_edge_cases():
+    import copy
+    db = load_fresh_db()
+    deliv = _first(db, "delivered")
+    orig = deliv["payment_history"][0]["payment_method_id"]
+    item = deliv["items"][0]["item_id"]
+    ex = {"order_id": deliv["order_id"], "payment_method_id": orig}
+    # positions must pair one-to-one: a missing or extra new item is a violation, not silently ignored
+    assert policy_rules.check_action(db, "exchange_delivered_order_items",
+                                     {**ex, "item_ids": [item], "new_item_ids": []}) == ["R4"]
+    assert policy_rules.check_action(db, "exchange_delivered_order_items",
+                                     {**ex, "item_ids": [], "new_item_ids": []}) == ["R4"]
+    # an order with no payment history has no original method: refund to it is R3, and must not crash
+    db2 = copy.deepcopy(db)
+    db2["orders"][deliv["order_id"]]["payment_history"] = []
+    assert policy_rules.check_action(db2, "return_delivered_order_items",
+                                     {**ex, "item_ids": [item]}) == ["R3"]
+
 # ---------------------------------------------------------------------------------------------- audit
 def _traj(messages, **kw):
     base = {"trajectory_id": "t", "task_id": "retail_001", "trial": 0, "raw_status": "pass",
@@ -386,3 +405,6 @@ def test_validate_manifest_rejects_latest():
     bad = copy.deepcopy(good)
     del bad["protocol"]
     assert manifest.validate_manifest(bad)
+    bad = copy.deepcopy(good)
+    bad["harness"]["dirty"] = True
+    assert manifest.validate_manifest(bad), "should reject a manifest frozen from a dirty harness"

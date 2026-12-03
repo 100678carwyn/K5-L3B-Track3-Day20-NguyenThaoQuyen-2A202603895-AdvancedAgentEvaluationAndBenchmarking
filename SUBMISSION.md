@@ -39,5 +39,5 @@ Giữ cả `slices/retail_dev_clean_task_ids.json` và các đầu ra pipeline t
 
 1. Chạy `pytest` và các bước trong README, hoặc `python -m lab20 all --team <dinh_danh_ca_nhan>` sau khi hoàn thành TODO. Public tests chỉ kiểm tra một phần.
 2. Kiểm tra `reports/preflight.json`, các artefact ở trên và kết quả pipeline; xử lý lỗi trước khi nộp. `--team` là tên tham số gốc, dùng định danh cá nhân.
-3. Điền hai phần `TEAM NOTE` trong `report_individual.md`: giải thích các trajectory được yêu cầu và đề xuất cách sửa hai nhóm lỗi ưu tiên. Chạy lại `report` hoặc `all` sẽ ghi đè báo cáo; kiểm tra và điền lại nếu cần.
+3. Điền hai phần `TEAM NOTE` trong `report_individual.md`: giải thích các trajectory được yêu cầu và đề xuất cách sửa hai nhóm lỗi ưu tiên. Chạy lại `report` hoặc `all` không ghi đè báo cáo đã có TEAM NOTE: bản mới được ghi vào `report_individual.generated.md` để bạn đối chiếu (thêm `--force` nếu muốn ghi đè).
 4. Kiểm tra ghi chú audit tay, manifest và log, bảo đảm repo/commit nộp đủ file, không có bí mật. Nộp link repo trên LMS và sẵn sàng giải thích kết quả với TA.
