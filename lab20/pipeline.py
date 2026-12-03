@@ -99,9 +99,31 @@ def _has_own_edits(old: str, new: str) -> bool:
     return bool(set(_team_note_text(old)) - set(_team_note_text(new)))
 
 
+def check_integrity() -> list[str]:
+    """Re-verify, at report time, the inputs the numbers depend on: the benchmark tree against PIN.json and the
+    slice files against SHA256SUMS, plus the preflight verdict on disk. Returns the problems (empty = clean)."""
+    problems = []
+    if not preflight.verify_pin(BENCH_DIR)["ok"]:
+        problems.append("benchmark tree does not match benchmarks/tau2_bench_lite/PIN.json")
+    bad = [k for k, ok in preflight.verify_checksums(SLICES / "SHA256SUMS").items() if not ok]
+    if bad:
+        problems.append("slice checksum mismatch: " + ", ".join(sorted(bad)))
+    pre = REPORTS / "preflight.json"
+    if not pre.exists():
+        problems.append("reports/preflight.json missing (run `python -m lab20 preflight` first)")
+    elif not json.loads(pre.read_text()).get("ok"):
+        problems.append("reports/preflight.json records a failed preflight")
+    return problems
+
+
 def step_report(force: bool = False) -> Path:
-    """Write report_individual.md. If it already holds the student's own edits, never overwrite it: write
-    report_individual.generated.md instead (use force=True / --force to overwrite on purpose)."""
+    """Write report_individual.md. Refuses (SystemExit) when check_integrity() finds the benchmark or slices
+    modified, so a report can never be produced from tampered inputs. If report_individual.md already holds the
+    student's own edits, never overwrite it: write report_individual.generated.md instead (use force=True /
+    --force to overwrite on purpose)."""
+    problems = check_integrity()
+    if problems:
+        raise SystemExit("integrity check failed - refusing to write the report:\n  - " + "\n  - ".join(problems))
     from .report import render_report
     text, out = render_report(), ROOT / "report_individual.md"
     if out.exists() and not force and _has_own_edits(out.read_text(encoding="utf-8"), text):
