@@ -42,23 +42,23 @@ Exclusion log (task level):
 
 > TEAM NOTE: explain one Checker-Bug and one Simulator-Drift case in your own words (quote the trajectory).
 
-**Checker-Bug: traj_058 (retail_002, raw PASS, strict FAIL → Patch Checker).** The user asks to refund the Desk Lamp to
-"your other credit card credit_card_9613863" and the agent complies:
+**Checker-Bug: traj_058 (retail_002, raw PASS, strict FAIL → Patch Checker).** Khách yêu cầu hoàn tiền chiếc đèn bàn
+vào "your other credit card credit_card_9613863" và agent làm theo:
 `return_delivered_order_items(order_id="#W6332106", item_ids=["7774981744"], payment_method_id="credit_card_9613863")`.
-Policy R3 only allows the original payment method (`paypal_6828616`, first entry of `payment_history`) or a gift card,
-which is what the golden answer does. The legacy v0.2.4 checker only hashes `{order_id: status}`. Both end states have
-`#W6332106 = "return requested"`, so it scored a false PASS. Replaying the successful writes under the strict v0.3.1
-hash gives a different end state (`return_payment_method_id` differs), so this is a FAIL. The task itself is valid,
-so the action is "Patch Checker", not Exclude. In contrast, retail_006 and retail_031 have an *invalid golden* and are excluded.
+Policy R3 chỉ cho hoàn tiền về phương thức thanh toán gốc (`paypal_6828616`, phần tử đầu tiên của `payment_history`)
+hoặc gift card của khách, và golden answer làm đúng như vậy. Checker legacy v0.2.4 chỉ hash `{order_id: status}`. Cả
+hai trạng thái cuối đều có `#W6332106 = "return requested"` nên checker cũ cho PASS sai. Khi replay các lệnh ghi thành
+công và hash theo checker strict v0.3.1 thì trạng thái cuối khác golden (`return_payment_method_id` khác nhau), nên
+kết quả đúng là FAIL. Bản thân task vẫn hợp lệ, nên action là "Patch Checker" chứ không Exclude. Ngược lại,
+retail_006 và retail_031 có *golden answer sai* nên bị loại.
 
-**Simulator-Drift: traj_005 (retail_016, raw FAIL → Flag).** The simulator's very first message contradicts itself:
-"exchange the Yoga Mat from order #W4296482 … The order number is #W2144641." The agent looks up the id it was given
-(`#W2144641`), the tool answers "Error: order #W2144641 not found", and the user insists "I'm sure it's #W2144641."
-That id does not belong to `mei_chen_2439` in the fresh DB, so the user simulator hallucinated it and pushed the agent
-into a transfer.
-The failure says nothing about the agent, so it is flagged and not counted against the model.
-Another clear case is traj_051: the only user turn is "As an AI language model, I don't have personal orders… ###STOP###"
-(a persona break). Its PASS is meaningless.
+**Simulator-Drift: traj_005 (retail_016, raw FAIL → Flag).** Ngay tin nhắn đầu tiên, simulator đã tự mâu thuẫn:
+"exchange the Yoga Mat from order #W4296482 … The order number is #W2144641." Agent tra đúng mã được đưa
+(`#W2144641`), tool trả "Error: order #W2144641 not found", và khách vẫn khẳng định "I'm sure it's #W2144641." Trong DB
+gốc, mã này không thuộc `mei_chen_2439`. Vậy simulator đã bịa ra mã đơn và đẩy agent đến chỗ phải chuyển cho người
+thật. Ca FAIL này không nói lên gì về năng lực của agent, nên được Flag và không tính vào lỗi của model.
+Một ca rõ ràng khác là traj_051: lượt duy nhất của khách là "As an AI language model, I don't have personal orders…
+###STOP###" (simulator phá vai). Ca PASS này không có ý nghĩa gì.
 
 ## 2. OFAT gap attribution (Gate 2)
 | run | harness | simulator | model | trials | passes | pass_1 | delta_passes | delta_pass_1 | attribution |
@@ -73,7 +73,7 @@ Another clear case is traj_051: the only user turn is "As an AI language model, 
 
 ![waterfall](reports/waterfall_gap.png)
 
-On the same 100 (task, trial) pairs, Run 0 (Local) reaches pass^1 = 0.430 and Run 3 (Ref) reaches 0.900, a total gap of +47.0 percentage points (+47 passes). Switching one factor at a time decomposes it exactly into: Harness +24.0 pp (+24 passes, 51% of the gap); Simulator +7.0 pp (+7 passes, 15% of the gap); Model +16.0 pp (+16 passes, 34% of the gap). The largest layer is the Harness (|Δ| = 24 passes), so fixing the Harness layer is priority #1. The replication residual against the GV reference (0.900) is +0.0 pp (+0 passes), which bounds how faithfully Run 3 reproduces the published score.
+Trên cùng 100 cặp (task, trial), Run 0 (Local) đạt pass^1 = 0.430 còn Run 3 (Ref) đạt 0.900, tức khoảng cách tổng là +47.0 điểm phần trăm (+47 lượt pass). Đổi lần lượt từng yếu tố một thì khoảng cách này tách ra chính xác thành: Harness +24.0 điểm % (+24 lượt pass, chiếm 51% khoảng cách); Simulator +7.0 điểm % (+7 lượt pass, chiếm 15% khoảng cách); Model +16.0 điểm % (+16 lượt pass, chiếm 34% khoảng cách). Tầng có ảnh hưởng lớn nhất là Harness (|Δ| = 24 lượt pass), vì vậy sửa tầng Harness là priority #1. Phần dư tái lập so với điểm tham chiếu của GV (0.900) là +0.0 điểm % (+0 lượt pass), cho thấy Run 3 tái lập điểm công bố sát đến mức nào.
 
 ## 3. Dev baseline (Gate 3)
 Metadata: domain/SHA = `tau2-bench-retail`/`7c1e4b9a2f05`, N = 45, k = 4, n = 4, simulator = `usersim-ref-2026-08-20`, config = {'harness': 'team', 'simulator': 'ref', 'model': 'team'}
@@ -108,24 +108,25 @@ pass^j curve: j=1: 0.472, j=2: 0.415, j=3: 0.372, j=4: 0.333
 
 > TEAM NOTE: for each of the top-2 buckets, describe the concrete fix you will ship in N21 and the metric you expect to move.
 
-**#1 Harness / Infra Error (70 failures, 73.7 %, score 0.66).** 67 of the 70 are rule 5b: the team harness truncates
-tool output at 545 characters ("[truncated by harness]") and the agent never sees the `items` / `payment_history`
-it needs, so it makes no successful write. OFAT confirms it: the Harness layer is the biggest Δ (+24 pp).
-*N21 fix:* remove the 545-char cap (or truncate per field and keep `items`, `payment_history`, `status`), enable
-parallel read calls, and keep earlier tool results across intents instead of re-fetching. A small minority (3) are
-real `infra_error` terminations. Those will get a tool-level retry with backoff.
-*Metric:* pass^1 on the clean dev slice (0.472 → ≈ 0.65+, toward Run 1's 0.67), the 5b count falling to ~0, and pass^4
-rising because truncation hits every trial of the same task.
+**#1 Harness / Infra Error (70 lỗi, 73.7 %, điểm ưu tiên 0.66).** 67 trong 70 lỗi thuộc rule 5b: harness của team cắt
+tool output ở 545 ký tự ("[truncated by harness]"), nên agent không bao giờ thấy các trường `items`, `payment_history`
+hay `status` cần thiết và không thực hiện được lệnh ghi nào. Ví dụ ở retail_001, phần bị cắt mất chính là
+`"status": "delivered"` của đơn đúng (#W2825314). Kết quả OFAT cũng xác nhận điều này: tầng Harness có Δ lớn nhất (+24 điểm %).
+*Cách sửa trong N21:* bỏ giới hạn 545 ký tự (hoặc cắt theo từng trường nhưng giữ lại `items`, `payment_history`,
+`status`), bật gọi tool đọc song song, và giữ lại kết quả tool đã có giữa các intent thay vì tra lại từ đầu. Số ít còn
+lại (3 lỗi) là `infra_error` thật, sẽ được thêm retry ở tầng tool kèm backoff.
+*Chỉ số kỳ vọng thay đổi:* pass^1 trên tập dev sạch (0.472 → khoảng 0.65 trở lên, tiến gần 0.67 của Run 1), số lỗi 5b
+giảm về gần 0, và pass^4 tăng vì lỗi cắt output xảy ra ở mọi trial của cùng một task.
 
-**#2 Tool Schema / Arg Error (9 failures, 9.5 %, score 0.07).** All 9 are write calls that return
-"Error: invalid arguments for <tool>: missing 1 required positional argument": 5 × `modify_pending_order_address`,
-2 × `cancel_pending_order`, 1 × `return_delivered_order_items` (e.g. no `payment_method_id`) and
-1 × `exchange_delivered_order_items`. In every case the agent transfers to a human instead of retrying.
-*N21 fix:* validate arguments in the harness against the JSON schema before sending the call (every required argument present), and on a tool `Error:` re-prompt once with the error text so the agent fixes and
-retries the call. Also restore the full R1–R4 policy block in the team prompt; this targets the next bucket
-(Policy, 7 R3/R1 violations) at no extra cost.
-*Metric:* the Tool-Schema bucket count (9 → ≤ 2), the share of attempts with an unrecovered write error, and
-cost per solved task (fewer wasted transfers).
+**#2 Tool Schema / Arg Error (9 lỗi, 9.5 %, điểm ưu tiên 0.07).** Cả 9 lỗi đều là lệnh ghi trả về
+"Error: invalid arguments for <tool>: missing 1 required positional argument": 5 lần `modify_pending_order_address`,
+2 lần `cancel_pending_order`, 1 lần `return_delivered_order_items` (ví dụ thiếu `payment_method_id`) và
+1 lần `exchange_delivered_order_items`. Lần nào agent cũng chuyển cho người thật thay vì thử gọi lại.
+*Cách sửa trong N21:* kiểm tra tham số trong harness theo JSON schema trước khi gửi lệnh (đủ mọi tham số bắt buộc), và
+khi tool trả `Error:` thì nhắc agent một lần kèm nội dung lỗi để agent sửa và gọi lại. Đồng thời đưa đầy đủ khối policy
+R1–R4 vào prompt của team. Việc này xử lý luôn nhóm lỗi kế tiếp (Policy, 7 lỗi vi phạm R3/R1) mà không tốn thêm chi phí.
+*Chỉ số kỳ vọng thay đổi:* số lỗi nhóm Tool Schema (9 → ≤ 2), tỷ lệ attempt có lệnh ghi lỗi mà không phục hồi được, và
+chi phí trên mỗi task giải được (bớt các lần chuyển người thật lãng phí).
 
 ## 4. Frozen manifest (Gate 4)
 - target model `acme-agent-8b-2026-10-01`, simulator `usersim-ref-2026-08-20`

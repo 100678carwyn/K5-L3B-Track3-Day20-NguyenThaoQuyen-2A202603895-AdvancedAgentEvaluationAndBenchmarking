@@ -240,19 +240,19 @@ def commentary(rows: list[dict]) -> str:
     parts = []
     for r in runs[1:]:
         share = (100.0 * r["delta_passes"] / g) if g else 0.0
-        parts.append(f"{pretty[r['changed_factor']]} {r['delta_pass_1'] * 100:+.1f} pp "
-                     f"({r['delta_passes']:+d} passes, {share:.0f}% of the gap)")
+        parts.append(f"{pretty[r['changed_factor']]} {r['delta_pass_1'] * 100:+.1f} điểm % "
+                     f"({r['delta_passes']:+d} lượt pass, chiếm {share:.0f}% khoảng cách)")
     largest = max(runs[1:], key=lambda r: abs(r["delta_passes"]))
     name = pretty[largest["changed_factor"]]
-    return (f"On the same {runs[0]['trials']} (task, trial) pairs, Run 0 (Local) reaches pass^1 = "
-            f"{runs[0]['pass_1']:.3f} and Run 3 (Ref) reaches {runs[-1]['pass_1']:.3f}, a total gap of "
-            f"{gap['delta_pass_1'] * 100:+.1f} percentage points ({g:+d} passes). "
-            f"Switching one factor at a time decomposes it exactly into: {'; '.join(parts)}. "
-            f"The largest layer is the {name} (|Δ| = {abs(largest['delta_passes'])} passes), so fixing the "
-            f"{name} layer is priority #1. "
-            f"The replication residual against the GV reference ({ref['pass_1']:.3f}) is "
-            f"{resid['delta_pass_1'] * 100:+.1f} pp ({resid['delta_passes']:+d} passes), "
-            f"which bounds how faithfully Run 3 reproduces the published score.")
+    return (f"Trên cùng {runs[0]['trials']} cặp (task, trial), Run 0 (Local) đạt pass^1 = "
+            f"{runs[0]['pass_1']:.3f} còn Run 3 (Ref) đạt {runs[-1]['pass_1']:.3f}, tức khoảng cách tổng là "
+            f"{gap['delta_pass_1'] * 100:+.1f} điểm phần trăm ({g:+d} lượt pass). "
+            f"Đổi lần lượt từng yếu tố một thì khoảng cách này tách ra chính xác thành: {'; '.join(parts)}. "
+            f"Tầng có ảnh hưởng lớn nhất là {name} (|Δ| = {abs(largest['delta_passes'])} lượt pass), vì vậy sửa "
+            f"tầng {name} là priority #1. "
+            f"Phần dư tái lập so với điểm tham chiếu của GV ({ref['pass_1']:.3f}) là "
+            f"{resid['delta_pass_1'] * 100:+.1f} điểm % ({resid['delta_passes']:+d} lượt pass), cho thấy Run 3 "
+            f"tái lập điểm công bố sát đến mức nào.")
 
 
 def run_block2(n_trials: int = 2, budget_per_run: float = 15.0) -> dict:
