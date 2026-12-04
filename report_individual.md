@@ -51,10 +51,11 @@ which is what the golden answer does. The legacy v0.2.4 checker only hashes `{or
 hash gives a different end state (`return_payment_method_id` differs), so this is a FAIL. The task itself is valid,
 so the action is "Patch Checker", not Exclude. In contrast, retail_006 and retail_031 have an *invalid golden* and are excluded.
 
-**Simulator-Drift: traj_005 (retail_016, raw FAIL → Flag).** The simulator's first message gives the right order,
-"exchange the Yoga Mat from order #W4296482", but the agent looks up `#W2144641` and the user then insists
-"I'm sure it's #W2144641." That id does not belong to `mei_chen_2439` in the fresh DB (the tool answers
-"Error: order #W2144641 not found"), so the user simulator hallucinated the id and pushed the agent into a transfer.
+**Simulator-Drift: traj_005 (retail_016, raw FAIL → Flag).** The simulator's very first message contradicts itself:
+"exchange the Yoga Mat from order #W4296482 … The order number is #W2144641." The agent looks up the id it was given
+(`#W2144641`), the tool answers "Error: order #W2144641 not found", and the user insists "I'm sure it's #W2144641."
+That id does not belong to `mei_chen_2439` in the fresh DB, so the user simulator hallucinated it and pushed the agent
+into a transfer.
 The failure says nothing about the agent, so it is flagged and not counted against the model.
 Another clear case is traj_051: the only user turn is "As an AI language model, I don't have personal orders… ###STOP###"
 (a persona break). Its PASS is meaningless.
