@@ -244,15 +244,19 @@ def commentary(rows: list[dict]) -> str:
                      f"({r['delta_passes']:+d} lượt pass, chiếm {share:.0f}% khoảng cách)")
     largest = max(runs[1:], key=lambda r: abs(r["delta_passes"]))
     name = pretty[largest["changed_factor"]]
-    return (f"Trên cùng {runs[0]['trials']} cặp (task, trial), Run 0 (Local) đạt pass^1 = "
+    return ((f"Trên cùng {runs[0]['trials']} cặp (task, trial), Run 0 (Local) đạt pass^1 = "
             f"{runs[0]['pass_1']:.3f} còn Run 3 (Ref) đạt {runs[-1]['pass_1']:.3f}, tức khoảng cách tổng là "
             f"{gap['delta_pass_1'] * 100:+.1f} điểm phần trăm ({g:+d} lượt pass). "
             f"Đổi lần lượt từng yếu tố một thì khoảng cách này tách ra chính xác thành: {'; '.join(parts)}. "
             f"Tầng có ảnh hưởng lớn nhất là {name} (|Δ| = {abs(largest['delta_passes'])} lượt pass), vì vậy sửa "
-            f"tầng {name} là priority #1. "
-            f"Phần dư tái lập so với điểm tham chiếu của GV ({ref['pass_1']:.3f}) là "
-            f"{resid['delta_pass_1'] * 100:+.1f} điểm % ({resid['delta_passes']:+d} lượt pass), cho thấy Run 3 "
-            f"tái lập điểm công bố sát đến mức nào.")
+            f"tầng {name} là priority #1. ")
+            + (f"Phần dư tái lập so với điểm tham chiếu của GV ({ref['pass_1']:.3f}) bằng 0, tức Run 3 tái lập "
+               f"khớp hoàn toàn điểm của GV."
+               if resid["delta_passes"] == 0 else
+               f"Phần dư tái lập so với điểm tham chiếu của GV ({ref['pass_1']:.3f}) là "
+               f"{resid['delta_pass_1'] * 100:+.1f} điểm % ({resid['delta_passes']:+d} lượt pass), tức Run 3 "
+               f"{'thấp' if resid['delta_passes'] > 0 else 'cao'} hơn điểm của GV và cần kiểm tra lại cấu hình "
+               f"trước khi dùng các Δ."))
 
 
 def run_block2(n_trials: int = 2, budget_per_run: float = 15.0) -> dict:

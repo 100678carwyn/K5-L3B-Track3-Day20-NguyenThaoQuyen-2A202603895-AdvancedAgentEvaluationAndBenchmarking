@@ -73,7 +73,7 @@ Một ca rõ ràng khác là traj_051: lượt duy nhất của khách là "As a
 
 ![waterfall](reports/waterfall_gap.png)
 
-Trên cùng 100 cặp (task, trial), Run 0 (Local) đạt pass^1 = 0.430 còn Run 3 (Ref) đạt 0.900, tức khoảng cách tổng là +47.0 điểm phần trăm (+47 lượt pass). Đổi lần lượt từng yếu tố một thì khoảng cách này tách ra chính xác thành: Harness +24.0 điểm % (+24 lượt pass, chiếm 51% khoảng cách); Simulator +7.0 điểm % (+7 lượt pass, chiếm 15% khoảng cách); Model +16.0 điểm % (+16 lượt pass, chiếm 34% khoảng cách). Tầng có ảnh hưởng lớn nhất là Harness (|Δ| = 24 lượt pass), vì vậy sửa tầng Harness là priority #1. Phần dư tái lập so với điểm tham chiếu của GV (0.900) là +0.0 điểm % (+0 lượt pass), cho thấy Run 3 tái lập điểm công bố sát đến mức nào.
+Trên cùng 100 cặp (task, trial), Run 0 (Local) đạt pass^1 = 0.430 còn Run 3 (Ref) đạt 0.900, tức khoảng cách tổng là +47.0 điểm phần trăm (+47 lượt pass). Đổi lần lượt từng yếu tố một thì khoảng cách này tách ra chính xác thành: Harness +24.0 điểm % (+24 lượt pass, chiếm 51% khoảng cách); Simulator +7.0 điểm % (+7 lượt pass, chiếm 15% khoảng cách); Model +16.0 điểm % (+16 lượt pass, chiếm 34% khoảng cách). Tầng có ảnh hưởng lớn nhất là Harness (|Δ| = 24 lượt pass), vì vậy sửa tầng Harness là priority #1. Phần dư tái lập so với điểm tham chiếu của GV (0.900) bằng 0, tức Run 3 tái lập khớp hoàn toàn điểm của GV.
 
 ## 3. Dev baseline (Gate 3)
 Metadata: domain/SHA = `tau2-bench-retail`/`7c1e4b9a2f05`, N = 45, k = 4, n = 4, simulator = `usersim-ref-2026-08-20`, config = {'harness': 'team', 'simulator': 'ref', 'model': 'team'}
@@ -113,18 +113,28 @@ tool output ở 545 ký tự ("[truncated by harness]"), nên agent không bao g
 hay `status` cần thiết và không thực hiện được lệnh ghi nào. Ví dụ ở retail_001, phần bị cắt mất chính là
 `"status": "delivered"` của đơn đúng (#W2825314). Kết quả OFAT cũng xác nhận điều này: tầng Harness có Δ lớn nhất (+24 điểm %).
 *Cách sửa trong N21:* bỏ giới hạn 545 ký tự (hoặc cắt theo từng trường nhưng giữ lại `items`, `payment_history`,
-`status`), bật gọi tool đọc song song, và giữ lại kết quả tool đã có giữa các intent thay vì tra lại từ đầu. Số ít còn
-lại (3 lỗi) là `infra_error` thật, sẽ được thêm retry ở tầng tool kèm backoff.
-*Chỉ số kỳ vọng thay đổi:* pass^1 trên tập dev sạch (0.472 → khoảng 0.65 trở lên, tiến gần 0.67 của Run 1), số lỗi 5b
-giảm về gần 0, và pass^4 tăng vì lỗi cắt output xảy ra ở mọi trial của cùng một task.
+`status`). Đây là thay đổi duy nhất nhắm vào lỗi 5b. Số ít còn lại (3 lỗi) là `infra_error` thật, sẽ được thêm retry ở
+tầng tool kèm backoff.
+*Chỉ số kỳ vọng thay đổi:* baseline đang chạy harness team / simulator ref / model team. Sửa harness thì cấu hình thành
+harness ref / simulator ref / model team, đúng cấu hình của Run 2 (pass^1 = 0.74). Vì vậy mình kỳ vọng pass^1 trên tập
+dev sạch tăng từ 0.472 lên gần 0.74. Mốc này chỉ để tham khảo vì Run 2 chạy trên 50 task với n = 2, còn baseline chạy trên
+45 task với n = 4. Số lỗi 5b cũng sẽ giảm về gần 0. pass^4 sẽ tăng mạnh vì lỗi cắt output lặp lại ở hầu hết các trial của
+cùng một task: 16/17 task dính 5b bị cắt ở cả 4 trial (riêng retail_001 trial 3 là lỗi 5a).
+*Tác động lên cost/latency (không sửa lỗi 5b):* hai cờ `parallel_reads` và `refetch_per_intent` trong
+`agent_harness/profiles.py` chỉ giúp gọi tool đọc song song và không tra lại đơn hàng giữa các intent. Chúng làm giảm
+số lượt gọi model, token và độ trễ, chứ không làm agent thấy thêm dữ liệu.
 
 **#2 Tool Schema / Arg Error (9 lỗi, 9.5 %, điểm ưu tiên 0.07).** Cả 9 lỗi đều là lệnh ghi trả về
 "Error: invalid arguments for <tool>: missing 1 required positional argument": 5 lần `modify_pending_order_address`,
 2 lần `cancel_pending_order`, 1 lần `return_delivered_order_items` (ví dụ thiếu `payment_method_id`) và
 1 lần `exchange_delivered_order_items`. Lần nào agent cũng chuyển cho người thật thay vì thử gọi lại.
 *Cách sửa trong N21:* kiểm tra tham số trong harness theo JSON schema trước khi gửi lệnh (đủ mọi tham số bắt buộc), và
-khi tool trả `Error:` thì nhắc agent một lần kèm nội dung lỗi để agent sửa và gọi lại. Đồng thời đưa đầy đủ khối policy
-R1–R4 vào prompt của team. Việc này xử lý luôn nhóm lỗi kế tiếp (Policy, 7 lỗi vi phạm R3/R1) mà không tốn thêm chi phí.
+khi tool trả `Error:` thì nhắc agent một lần kèm nội dung lỗi để agent sửa và gọi lại.
+*Liên quan nhóm Policy (hạng 3, 7 lỗi):* prompt của team đã có luật R1 (lý do huỷ đơn) nhưng vẫn có 1 lỗi vi phạm R1
+(retail_008 trial 3). Thứ prompt thực sự thiếu là R3 (chỉ hoàn tiền về phương thức gốc hoặc gift card), mà R3 chiếm
+6/7 lỗi Policy (retail_024 và retail_036). Vì vậy sẽ bổ sung R3 vào prompt. Cái giá phải trả là prompt dài hơn, nên
+input token tăng ở mọi lượt gọi model, và vì harness team đang tắt `prompt_caching` nên chi phí mỗi attempt sẽ tăng
+nhẹ. Nếu bật `prompt_caching` thì phần chi phí tăng thêm này giảm đáng kể.
 *Chỉ số kỳ vọng thay đổi:* số lỗi nhóm Tool Schema (9 → ≤ 2), tỷ lệ attempt có lệnh ghi lỗi mà không phục hồi được, và
 chi phí trên mỗi task giải được (bớt các lần chuyển người thật lãng phí).
 
